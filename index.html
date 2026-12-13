@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ForjaNota — crie orçamentos e ordens de serviço profissionais, gere PDF e envie pelo WhatsApp. Tudo no seu aparelho, sem mensalidade e sem enviar dados para a internet.">
+<title>ForjaNota — Orçamentos e Ordens de Serviço</title>
+<link rel="icon" href="assets/logo-forja.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<div id="app">
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo-forja.svg" alt="" width="38" height="38">
+      <div class="brand-text">
+        <p class="brand-name">ForjaNota</p>
+        <p class="brand-sub" id="brand-business">Orçamentos e Ordens de Serviço</p>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <ul class="nav-list">
+        <li><button type="button" class="nav-btn" data-nav="home" aria-current="page">Início</button></li>
+        <li><button type="button" class="nav-btn" data-nav="documents">Documentos</button></li>
+        <li><button type="button" class="nav-btn" data-nav="clients">Clientes</button></li>
+        <li><button type="button" class="nav-btn" data-nav="catalog">Catálogo</button></li>
+        <li><button type="button" class="nav-btn" data-nav="settings">Ajustes</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+
+    <!-- INÍCIO -->
+    <section id="screen-home" class="screen" aria-labelledby="home-title">
+      <h1 id="home-title" tabindex="-1">Início</h1>
+      <p class="privacy-note"><strong>Privacidade:</strong> seus dados ficam salvos somente neste aparelho. Nada é enviado para a internet.</p>
+      <div id="demo-banner" class="demo-banner" hidden>
+        <p id="demo-banner-text"></p>
+        <p><a id="demo-banner-link" href="#" hidden>Conhecer a versão completa</a></p>
+      </div>
+      <div class="quick-actions">
+        <button type="button" id="btn-new-orcamento" class="btn primary">Novo orçamento</button>
+        <button type="button" id="btn-new-os" class="btn primary">Nova ordem de serviço</button>
+      </div>
+      <h2>Documentos recentes</h2>
+      <ul id="home-recent" class="card-list"></ul>
+      <p id="home-empty" class="empty-note">Nenhum documento ainda. Crie o primeiro usando os botões acima.</p>
+    </section>
+
+    <!-- DOCUMENTOS -->
+    <section id="screen-documents" class="screen" hidden aria-labelledby="docs-title">
+      <h1 id="docs-title" tabindex="-1">Documentos</h1>
+      <div class="toolbar">
+        <div class="field grow">
+          <label for="docs-search">Buscar</label>
+          <input id="docs-search" type="search" placeholder="Número ou nome do cliente" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="docs-status-filter">Situação</label>
+          <select id="docs-status-filter"></select>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <button type="button" id="btn-new-orcamento-2" class="btn primary">Novo orçamento</button>
+        <button type="button" id="btn-new-os-2" class="btn primary">Nova ordem de serviço</button>
+      </div>
+      <ul id="docs-list" class="card-list"></ul>
+      <p id="docs-empty" class="empty-note" hidden>Nenhum documento encontrado.</p>
+    </section>
+
+    <!-- EDITOR DE DOCUMENTO -->
+    <section id="screen-editor" class="screen" hidden aria-labelledby="editor-title">
+      <h1 id="editor-title" tabindex="-1">Novo documento</h1>
+      <form id="doc-form" novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label for="doc-type">Tipo</label>
+            <select id="doc-type">
+              <option value="orcamento">Orçamento</option>
+              <option value="os">Ordem de Serviço</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="doc-status-sel">Situação</label>
+            <select id="doc-status-sel"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="doc-client">Cliente</label>
+          <select id="doc-client"></select>
+        </div>
+        <p>
+          <button type="button" id="qa-toggle" class="btn small" aria-expanded="false" aria-controls="qa-box">Cadastrar cliente rápido</button>
+        </p>
+        <div id="qa-box" class="qa-box" hidden>
+          <div class="grid-2">
+            <div class="field">
+              <label for="qa-name">Nome do cliente</label>
+              <input id="qa-name" type="text" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="qa-phone">Telefone/WhatsApp</label>
+              <input id="qa-phone" type="tel" autocomplete="off" placeholder="Ex.: 11 99999-9999">
+            </div>
+          </div>
+          <p><button type="button" id="qa-add" class="btn small">Adicionar e selecionar</button></p>
+          <p class="form-error" id="qa-error" role="alert" hidden></p>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="doc-date">Data</label>
+            <input id="doc-date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="doc-valid">Validade do orçamento (dias)</label>
+            <input id="doc-valid" type="number" min="0" max="365" step="1" value="7">
+          </div>
+        </div>
+
+        <h2>Itens</h2>
+        <div id="items-editor"></div>
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="add-catalog-select">Adicionar do catálogo</label>
+            <select id="add-catalog-select"></select>
+          </div>
+          <p class="toolbar-btn">
+            <button type="button" id="btn-add-catalog" class="btn small">Adicionar item</button>
+            <button type="button" id="btn-add-free" class="btn small">Item livre</button>
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="disc-kind">Desconto</label>
+            <select id="disc-kind">
+              <option value="pct">Porcentagem (%)</option>
+              <option value="brl">Valor (R$)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="disc-value">Valor do desconto</label>
+            <input id="disc-value" type="text" inputmode="decimal" value="0" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="doc-notes">Observações</label>
+          <textarea id="doc-notes" rows="3"></textarea>
+        </div>
+        <p class="doc-total-preview">Total: <strong id="doc-total">R$ 0,00</strong></p>
+        <p class="form-error" id="doc-error" role="alert" hidden></p>
+        <div class="actions-row">
+          <button type="submit" class="btn primary">Salvar documento</button>
+          <button type="button" id="editor-cancel" class="btn">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VISUALIZAÇÃO DO DOCUMENTO -->
+    <section id="screen-view" class="screen" hidden aria-labelledby="view-title">
+      <h1 id="view-title" tabindex="-1">Documento</h1>
+      <div id="view-content"></div>
+      <div class="field">
+        <label for="view-status-sel">Situação</label>
+        <select id="view-status-sel"></select>
+      </div>
+      <div class="actions-row">
+        <button type="button" id="view-print" class="btn primary">Imprimir / PDF</button>
+        <button type="button" id="view-whatsapp" class="btn">Enviar no WhatsApp</button>
+        <button type="button" id="view-edit" class="btn">Editar</button>
+        <button type="button" id="view-delete" class="btn danger">Excluir</button>
+        <button type="button" id="view-back" class="btn">Voltar</button>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="screen-clients" class="screen" hidden aria-labelledby="clients-title">
+      <h1 id="clients-title" tabindex="-1">Clientes</h1>
+      <div class="field">
+        <label for="client-search">Buscar cliente</label>
+        <input id="client-search" type="search" placeholder="Nome ou telefone" autocomplete="off">
+      </div>
+      <ul id="clients-list" class="card-list"></ul>
+      <p id="clients-empty" class="empty-note" hidden>Nenhum cliente cadastrado.</p>
+      <h2 id="client-form-title">Novo cliente</h2>
+      <form id="client-form" novalidate>
+        <input id="client-id" type="hidden">
+        <div class="field">
+          <label for="client-name">Nome *</label>
+          <input id="client-name" type="text" required autocomplete="off">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="client-phone">Telefone/WhatsApp *</label>
+            <input id="client-phone" type="tel" required autocomplete="off" placeholder="Ex.: 11 99999-9999">
+          </div>
+          <div class="field">
+            <label for="client-email">E-mail</label>
+            <input id="client-email" type="email" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="client-address">Endereço</label>
+          <input id="client-address" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="client-notes">Observações</label>
+          <textarea id="client-notes" rows="2"></textarea>
+        </div>
+        <p class="form-error" id="client-error" role="alert" hidden></p>
+        <div class="actions-row">
+          <button type="submit" class="btn primary">Salvar cliente</button>
+          <button type="button" id="client-cancel-edit" class="btn" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section id="screen-catalog" class="screen" hidden aria-labelledby="catalog-title">
+      <h1 id="catalog-title" tabindex="-1">Catálogo de serviços e itens</h1>
+      <div class="field">
+        <label for="catalog-search">Buscar no catálogo</label>
+        <input id="catalog-search" type="search" placeholder="Nome do serviço ou item" autocomplete="off">
+      </div>
+      <ul id="catalog-list" class="card-list"></ul>
+      <p id="catalog-empty" class="empty-note" hidden>Nenhum item no catálogo.</p>
+      <h2 id="catalog-form-title">Novo item</h2>
+      <form id="catalog-form" novalidate>
+        <input id="catalog-id" type="hidden">
+        <div class="field">
+          <label for="catalog-name">Nome *</label>
+          <input id="catalog-name" type="text" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="catalog-desc">Descrição</label>
+          <input id="catalog-desc" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="catalog-price">Preço (R$) *</label>
+          <input id="catalog-price" type="text" inputmode="decimal" required autocomplete="off" placeholder="Ex.: 150,00">
+        </div>
+        <p class="form-error" id="catalog-error" role="alert" hidden></p>
+        <div class="actions-row">
+          <button type="submit" class="btn primary">Salvar item</button>
+          <button type="button" id="catalog-cancel-edit" class="btn" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="screen-settings" class="screen" hidden aria-labelledby="settings-title">
+      <h1 id="settings-title" tabindex="-1">Ajustes</h1>
+      <h2>Dados do seu negócio</h2>
+      <form id="biz-form" novalidate>
+        <div class="field">
+          <label for="biz-name">Nome do negócio</label>
+          <input id="biz-name" type="text" autocomplete="off" placeholder="Ex.: Vinicalsouza Informática">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="biz-phone">Telefone/WhatsApp</label>
+            <input id="biz-phone" type="tel" autocomplete="off" placeholder="Ex.: 11 99999-9999">
+          </div>
+          <div class="field">
+            <label for="biz-email">E-mail</label>
+            <input id="biz-email" type="email" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="biz-address">Endereço</label>
+          <input id="biz-address" type="text" autocomplete="off">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="biz-doc">CNPJ/CPF (opcional, aparece no documento)</label>
+            <input id="biz-doc" type="text" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="biz-color">Cor principal</label>
+            <input id="biz-color" type="color" value="#e8720c">
+          </div>
+        </div>
+        <div class="field">
+          <label for="biz-logo">Logotipo (imagem, até 300 KB)</label>
+          <input id="biz-logo" type="file" accept="image/*">
+        </div>
+        <p id="biz-logo-preview-wrap" hidden>
+          <img id="biz-logo-preview" class="logo-preview" alt="Pré-visualização do logotipo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          <button type="button" id="biz-logo-remove" class="btn small danger">Remover logotipo</button>
+        </p>
+        <p class="form-error" id="biz-error" role="alert" hidden></p>
+        <p><button type="submit" class="btn primary">Salvar ajustes</button></p>
+      </form>
+
+      <h2>Cópia de segurança (backup)</h2>
+      <p>Exporte seus dados para um arquivo e guarde em local seguro. Para restaurar, importe o arquivo — os dados atuais serão substituídos após sua confirmação.</p>
+      <div class="actions-row">
+        <button type="button" id="btn-export" class="btn">Exportar backup (JSON)</button>
+      </div>
+      <div class="field">
+        <label for="import-file">Importar backup (JSON)</label>
+        <input id="import-file" type="file" accept="application/json,.json">
+      </div>
+      <p class="form-error" id="import-error" role="alert" hidden></p>
+
+      <h2>Sobre</h2>
+      <p>ForjaNota <span id="about-version"></span> — Forja Tech. Ferramenta 100% local: seus dados e os dos seus clientes ficam neste aparelho, sob sua responsabilidade. Faça backups periódicos.</p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>ForjaNota — Forja Tech · Orçamentos e ordens de serviço profissionais, sem mensalidade.</p>
+  </footer>
+</div>
+
+<div id="print-area" aria-hidden="true"></div>
+
+<noscript>
+  <p>O ForjaNota precisa de JavaScript ativado para funcionar. Ative o JavaScript do navegador e recarregue a página.</p>
+</noscript>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
